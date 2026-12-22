@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "leadlist-cleaner"
-version = "0.2.0"
+version = "0.3.0"
 description = "Deduplicate and validate B2B lead list CSVs for CRM import"
 readme = "README.md"
 license = {text = "MIT"}
