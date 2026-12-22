@@ -1,4 +1,4 @@
-from leadlist_cleaner.core import clean_rows, email_status, normalize_phone, apply_preset, domain_of, quality_score
+from leadlist_cleaner.core import clean_rows, email_status, normalize_phone, apply_preset, domain_of, quality_score, domain_resolves
 
 def test_dedupe_by_email():
     rows=[{"Name":"Ali","Email":"ALI@Example.com","Company":"ACME LTD."},{"Name":"Ali","Email":"ali@example.com","Company":"Acme Ltd"}]
@@ -21,3 +21,7 @@ def test_preset_and_score():
     assert apply_preset(rows,"gohighlevel")[0]["Business Name"]=="Acme"
     assert domain_of("ali@acme.com")=="acme.com"
     assert quality_score(rows[0])==100
+
+def test_domain_resolves_empty():
+    assert domain_resolves("") is False
+    assert domain_resolves(None) is False
