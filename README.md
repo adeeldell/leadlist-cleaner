@@ -37,10 +37,10 @@ Output:
 - Adds `domain` and a 0-100 `quality_score` to every contact.
 - CRM export presets for GoHighLevel, HubSpot and Pipedrive column names.
 - Works with any CSV that has an `Email` column; other columns pass through.
+- Optional `--check-mx` DNS check adds a `domain_resolves` column.
 
 ## Roadmap
 
-- Optional MX-record check for deliverability.
 - Urdu/English name normalisation.
 
 ## Contributing
