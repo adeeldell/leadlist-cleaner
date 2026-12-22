@@ -1,4 +1,4 @@
-import csv, re
+import csv, re, socket
 from collections import OrderedDict
 
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]{2,}$")
@@ -46,11 +46,14 @@ def clean_rows(rows):
         out.append(row)
     return out, {"input": len(rows), "output": len(out), "duplicates_removed": duplicates, "invalid_emails": sum(r["email_status"]=="invalid" for r in out), "free_domain_emails": sum(r["email_status"]=="free_domain" for r in out)}
 
-def clean_csv(in_path, out_path, preset=None):
+def clean_csv(in_path, out_path, preset=None, check_mx=False):
     with open(in_path, newline="", encoding="utf-8-sig") as f:
         rows = list(csv.DictReader(f))
     cleaned, stats = clean_rows(rows)
-    for r in cleaned: r["quality_score"] = quality_score(r)
+    for r in cleaned:
+        r["quality_score"] = quality_score(r)
+        if check_mx:
+            r["domain_resolves"] = domain_resolves(r.get("domain", ""))
     if preset: cleaned = apply_preset(cleaned, preset)
     fields = list(OrderedDict.fromkeys(k for r in cleaned for k in r))
     with open(out_path, "w", newline="", encoding="utf-8") as f:
@@ -65,6 +68,15 @@ CRM_PRESETS = {
 
 def domain_of(email):
     return email.split("@")[-1] if "@" in (email or "") else ""
+
+def domain_resolves(domain):
+    if not domain:
+        return False
+    try:
+        socket.gethostbyname(domain)
+    except (OSError, UnicodeError):
+        return False
+    return True
 
 def apply_preset(rows, preset):
     mapping = CRM_PRESETS.get(preset, {})
